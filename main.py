@@ -74,10 +74,10 @@ def query_continue():
 def query_model(n):
     while True:
         model = input(f"Enter a number from 1 to {n} ").strip().lower()
-        if not model.isdigit() or int(model) < 0 or int(model) > n:
+        if not model.isdigit() or int(model) < 1 or int(model) > n:
             print(f"Invalid response '{model}'")
             continue
-        return int(model)
+        return int(model) - 1
 
 
 def main():
