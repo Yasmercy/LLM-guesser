@@ -22,22 +22,14 @@ class OpenAIChat:
         self.messages.append({"role": "user", "content": msg})
 
         # Stream response
-        with self.client.responses.stream(
+        response = self.client.responses.create(
             model=self.model,
             instructions=instructions,
             input=self.messages,
-        ) as stream:
-            for event in stream:
-                if event.type == "response.output_text.delta":
-                    print(event.delta, end="", flush=True)  # incremental text
-                elif event.type == "response.error":
-                    print("Error:", event.error)
-
-            # Final aggregated response
-            final = stream.get_final_response()
-
-        reply = final.output_text
+        )
+        reply = response.output_text
         self.messages.append({"role": "assistant", "content": reply})
+        print(reply.strip())
 
 
 class GeminiChat:
@@ -53,15 +45,8 @@ class GeminiChat:
         )
 
     def send_message(self, msg):
-        for chunk in self.chat.send_message_stream(msg):
-            # Each chunk may contain multiple parts: text, inline data, etc.
-            if chunk.candidates:
-                for part in chunk.candidates[0].content.parts:
-                    if hasattr(part, "text") and part.text:
-                        clean = part.text.strip().strip("`")
-                        print(clean, end="", flush=True)
-        # for chunk in self.chat.send_message_stream(msg):
-        #     print(chunk.text)
+        response = self.chat.send_message(msg)
+        print(response.text.strip())
 
 
 def do_chat(chat, i, n):
@@ -88,7 +73,7 @@ def query_continue():
 
 def query_model(n):
     while True:
-        model = input(f"Enter a number from 1 to {n}").strip().lower()
+        model = input(f"Enter a number from 1 to {n} ").strip().lower()
         if not model.isdigit() or int(model) < 0 or int(model) > n:
             print(f"Invalid response '{model}'")
             continue
@@ -112,7 +97,7 @@ def main():
 
     while query_continue():
         model = query_model(len(chats))
-        do_chat(chats[model], model)
+        do_chat(chats[model], model, len(chats))
 
     for i, chat in enumerate(chats):
         print(f"{i + 1}.\t{chat.model}")
