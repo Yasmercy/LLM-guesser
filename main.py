@@ -7,7 +7,7 @@ from openai import OpenAI
 instructions = (
     "You are part of a test to see if users can differentiate between different LLMs.\n"
     "Do not give any information about which model you are.\n"
-    "Keep all responses short, and format your responses as if it was in a terminal."
+    "Keep all responses between 100-300 characters."
 )
 
 
@@ -71,6 +71,7 @@ def do_chat(chat, i, n):
         while True:
             msg = input("> ")
             chat.send_message(msg)
+            print()
     except EOFError:
         pass
     print("Finished conversation...")
@@ -97,7 +98,12 @@ def query_model(n):
 def main():
     load_dotenv()
 
-    chats = [GeminiChat(), OpenAIChat()]
+    chats = [
+        OpenAIChat("gpt-4o-mini"),
+        OpenAIChat("gpt-4.1-mini"),
+        GeminiChat("gemini-2.5-flash"),
+        GeminiChat("gemini-2.0-flash-lite"),
+    ]
     random.shuffle(chats)
 
     for i, chat in enumerate(chats):
